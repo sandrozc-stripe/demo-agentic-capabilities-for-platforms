@@ -97,16 +97,67 @@ python app.py
 
 Open http://localhost:5000 in your browser.
 
-## Usage
+## Walkthrough
 
-1. Click **+ New Reseller** in the sidebar
-2. Enter a business name and click **Create & Start Onboarding**
-3. Complete the embedded onboarding form (use [Stripe test data](https://docs.stripe.com/connect/testing) for verification)
-4. After onboarding, the product catalogue appears -- click **+** next to any product to add it to the reseller's account
-5. Click **Step 4 (Agent Discovery & Purchase)** to open the concierge chat
-6. The agent lists available products in a carousel -- click a product to add it to the chat input
-7. Confirm your selection and the agent creates a checkout session rendered inline via Embedded Checkout
-8. Complete a test payment with card `4242 4242 4242 4242` -- the payment appears in the Payments component after clicking **Refresh**
+### Step 1 -- Landing page
+
+Open the app. The dashboard shows a sidebar with a **+ New Reseller** button.
+
+![Landing page](images/step_1.png)
+
+### Step 2 -- Create a connected account
+
+Click **+ New Reseller**. Enter a business name for the reseller.
+
+![Create form](images/step_2.png)
+
+### Step 3 -- Submit the form
+
+Fill in the business name and click **Create & Start Onboarding**.
+
+![Fill business name](images/step_3.png)
+
+### Step 4 -- Embedded onboarding
+
+The Stripe Connect embedded onboarding form loads. Complete it using [Stripe test data](https://docs.stripe.com/connect/testing).
+
+![Onboarding](images/step_4.png)
+
+### Step 5 -- Product catalog
+
+After onboarding, the product catalog appears. The top table shows products already on the account. The bottom table is the available catalogue -- click **+** to add products to the reseller.
+
+![Product catalog](images/step_5.png)
+
+### Step 6 -- Agent concierge
+
+Click **Step 4 (Agent Discovery & Purchase)** in the stepper. The chat panel opens on the right with the concierge agent. The main area shows the account's products and a Payments component.
+
+![Agent chat open](images/step_6.png)
+
+### Step 7 -- Browse products via the agent
+
+Ask the agent about available products. It returns them in a scrollable carousel. Click a product card to populate the chat input.
+
+![Product carousel](images/step_7.png)
+
+### Step 8 -- Checkout
+
+Tell the agent which product you want to buy. It confirms your selection, then creates an Embedded Checkout session rendered inline in the chat.
+
+![Embedded Checkout](images/step_8.png)
+
+### Step 9 -- Payment confirmation
+
+After completing the payment, a success message appears in the checkout. The payment was charged directly on the connected account.
+
+![Payment success](images/step_9.png)
+
+### Step 10 -- Payment in dashboard
+
+Click **Refresh** on the Payments component. The transaction now appears with status "Succeeded".
+
+![Payment in Payments component](images/step_10.png)
 
 ## API routes
 
