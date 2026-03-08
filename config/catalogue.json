@@ -1,0 +1,42 @@
+[
+  {
+    "product_name": "Economy Hatchback",
+    "description": "Compact 5-door vehicle, ideal for city driving. Unlimited mileage included.",
+    "price": 19.99
+  },
+  {
+    "product_name": "Full Damage Waiver (Premium)",
+    "description": "Zero-excess protection covering tires, glass, and undercarriage.",
+    "price": 49.99
+  },
+  {
+    "product_name": "Additional Driver Credit",
+    "description": "Pre-paid voucher for adding a secondary driver to any standard booking.",
+    "price": 14.99
+  },
+  {
+    "product_name": "Infant Safety Seat",
+    "description": "ISOFIX compatible rear-facing child seat for infants 0-12 months.",
+    "price": 12.99
+  },
+  {
+    "product_name": "GPS Navigation Unit",
+    "description": "Garmin-powered dashboard unit with live traffic updates and local maps.",
+    "price": 29.99
+  },
+  {
+    "product_name": "Cross-Border Permit",
+    "description": "Documentation required for driving across EU borders within the rental period.",
+    "price": 7.99
+  },
+  {
+    "product_name": "Personal Accident Insurance",
+    "description": "Supplemental coverage for driver and passengers in case of injury.",
+    "price": 24.99
+  },
+  {
+    "product_name": "Roof Rack Attachment",
+    "description": "Adjustable roof bars for sports equipment or extra luggage storage.",
+    "price": 22.99
+  }
+]

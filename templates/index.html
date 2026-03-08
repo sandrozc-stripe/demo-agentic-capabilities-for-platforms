@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platform Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://connect-js.stripe.com/v1.0/connect.js" async></script>
+</head>
+<body>
+    <header>
+        <img src="/config/logo.svg" alt="Platform" class="header-logo">
+        <span>Platform Dashboard</span>
+    </header>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <button class="btn-new" onclick="showCreateForm()">+ New Reseller</button>
+            </div>
+            <ul class="account-list" id="account-list"></ul>
+        </aside>
+        <div class="main-wrapper">
+            <div class="stepper" id="stepper">
+                <div class="step active" data-step="1">
+                    <span class="step-dot">1</span>
+                    <span class="step-label">Create Account</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="2">
+                    <span class="step-dot">2</span>
+                    <span class="step-label">Onboarding</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="3">
+                    <span class="step-dot">3</span>
+                    <span class="step-label">Product Catalog</span>
+                </div>
+            </div>
+            <main class="main" id="main-content">
+                <div class="welcome">
+                    <h2>Welcome to the Platform Dashboard</h2>
+                    <p>Create a new reseller or select one from the sidebar to get started.</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const PUBLISHABLE_KEY = "{{ publishable_key }}";
+        let selectedAccountId = null;
+        let catalogueData = null;
+
+        // --- Helpers ---
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function postJson(url, body) {
+            const resp = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || "Request failed");
+            return data;
+        }
+
+        function getMainContent() {
+            return document.getElementById("main-content");
+        }
+
+        function showWelcome() {
+            hideStepper();
+            selectedAccountId = null;
+            getMainContent().innerHTML = `
+                <div class="welcome">
+                    <h2>Welcome to the Platform Dashboard</h2>
+                    <p>Create a new reseller or select one from the sidebar to get started.</p>
+                </div>
+            `;
+        }
+
+        function clearSidebarActive() {
+            document.querySelectorAll(".account-item").forEach(function(el) {
+                el.classList.remove("active");
+            });
+        }
+
+        function setSidebarActive(accountId) {
+            document.querySelectorAll(".account-item").forEach(function(el) {
+                const isMatch = el.querySelector(".account-id")?.textContent === accountId;
+                el.classList.toggle("active", isMatch);
+            });
+        }
+
+        // --- Stepper ---
+
+        function setStep(stepNumber) {
+            document.querySelectorAll(".step").forEach(function(el) {
+                const s = parseInt(el.dataset.step);
+                el.classList.remove("active", "completed");
+                if (s < stepNumber) el.classList.add("completed");
+                if (s === stepNumber) el.classList.add("active");
+            });
+            document.querySelectorAll(".step-line").forEach(function(el, i) {
+                el.classList.toggle("completed", i + 1 < stepNumber);
+            });
+            document.getElementById("stepper").style.display = "flex";
+        }
+
+        function hideStepper() {
+            document.getElementById("stepper").style.display = "none";
+        }
+
+        // --- Accounts ---
+
+        async function refreshAccountsList() {
+            const resp = await fetch("/api/accounts");
+            const accounts = await resp.json();
+            const list = document.getElementById("account-list");
+            list.innerHTML = "";
+            accounts.forEach(function(acct) {
+                const li = document.createElement("li");
+                li.className = "account-item" + (acct.id === selectedAccountId ? " active" : "");
+                li.onclick = function() { showAccountDetail(acct.id); };
+                const displayName = acct.business_name || acct.email || acct.id;
+                li.innerHTML = `
+                    <span class="status-dot ${acct.charges_enabled ? 'enabled' : 'pending'}"></span>
+                    <div class="account-info">
+                        <div class="account-name">${escapeHtml(displayName)}</div>
+                        <div class="account-id">${escapeHtml(acct.id)}</div>
+                    </div>
+                    <button class="btn-delete" onclick="deleteAccount(event, '${acct.id}')" title="Delete">&times;</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        function showCreateForm() {
+            selectedAccountId = null;
+            clearSidebarActive();
+            setStep(1);
+            getMainContent().innerHTML = `
+                <div class="create-account-form">
+                    <h2>Create New Reseller</h2>
+                    <p>Enter the business name for the new reseller account.</p>
+                    <form onsubmit="submitCreateAccount(event)">
+                        <div class="form-group">
+                            <label for="business-name">Business Name</label>
+                            <input type="text" id="business-name" placeholder="e.g. Acme Corp" required autofocus>
+                        </div>
+                        <button type="submit" class="btn-submit" id="btn-create">Create & Start Onboarding</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        async function submitCreateAccount(e) {
+            e.preventDefault();
+            const btn = document.getElementById("btn-create");
+            btn.disabled = true;
+            btn.textContent = "Creating...";
+            try {
+                const businessName = document.getElementById("business-name").value;
+                const data = await postJson("/api/create-account", { business_name: businessName });
+                selectedAccountId = data.account_id;
+                await refreshAccountsList();
+                startOnboarding(data.account_id);
+            } catch (err) {
+                alert(err.message);
+                btn.disabled = false;
+                btn.textContent = "Create & Start Onboarding";
+            }
+        }
+
+        async function deleteAccount(e, accountId) {
+            e.stopPropagation();
+            if (!confirm("Delete this account from the dashboard?")) return;
+            await fetch(`/api/accounts/${accountId}`, { method: "DELETE" });
+            if (selectedAccountId === accountId) {
+                showWelcome();
+            }
+            refreshAccountsList();
+        }
+
+        // --- Onboarding ---
+
+        function startOnboarding(accountId) {
+            setStep(2);
+            const container = getMainContent();
+            container.innerHTML = '<p style="color:#9ca3af;">Loading onboarding...</p>';
+
+            function mountOnboarding() {
+                const stripeConnectInstance = StripeConnect.init({
+                    publishableKey: PUBLISHABLE_KEY,
+                    fetchClientSecret: async function() {
+                        const data = await postJson("/api/account-session", { account: accountId });
+                        return data.client_secret;
+                    },
+                });
+
+                container.innerHTML = "";
+                const onboarding = stripeConnectInstance.create("account-onboarding");
+                onboarding.setOnExit(function() {
+                    refreshAccountsList();
+                    showAccountDetail(accountId);
+                });
+                container.appendChild(onboarding);
+            }
+
+            if (window.StripeConnect) {
+                mountOnboarding();
+            } else {
+                window.StripeConnect = window.StripeConnect || {};
+                StripeConnect.onLoad = mountOnboarding;
+            }
+        }
+
+        // --- Products ---
+
+        function productRow(p) {
+            const priceStr = p.price ? `$${(p.price.unit_amount / 100).toFixed(2)}` : "\u2014";
+            return `<tr><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.description)}</td><td>${priceStr}</td></tr>`;
+        }
+
+        function ensureProductTbody() {
+            let tbody = document.getElementById("product-tbody");
+            if (!tbody) {
+                document.getElementById("product-list-container").innerHTML = `
+                    <table class="product-table">
+                        <thead><tr><th>Name</th><th>Description</th><th>Price</th></tr></thead>
+                        <tbody id="product-tbody"></tbody>
+                    </table>
+                `;
+                tbody = document.getElementById("product-tbody");
+            }
+            return tbody;
+        }
+
+        async function fetchCatalogue() {
+            if (!catalogueData) {
+                const resp = await fetch("/api/catalogue");
+                catalogueData = await resp.json();
+            }
+            return catalogueData;
+        }
+
+        async function showAccountDetail(accountId) {
+            selectedAccountId = accountId;
+            setStep(3);
+            setSidebarActive(accountId);
+
+            const container = getMainContent();
+            container.innerHTML = '<p style="color:#9ca3af;">Loading...</p>';
+
+            const [productsResp, catalogue] = await Promise.all([
+                fetch(`/api/accounts/${accountId}/products`),
+                fetchCatalogue(),
+            ]);
+            const products = await productsResp.json();
+
+            const accountProductsHtml = products.length > 0
+                ? `<table class="product-table">
+                       <thead><tr><th>Name</th><th>Description</th><th>Price</th></tr></thead>
+                       <tbody id="product-tbody">${products.map(productRow).join("")}</tbody>
+                   </table>`
+                : '<div class="empty-state">No products added yet. Browse the catalogue below to add products.</div>';
+
+            const catalogueRowsHtml = catalogue.map(function(item, i) {
+                return `<tr>
+                    <td>${escapeHtml(item.product_name)}</td>
+                    <td>${escapeHtml(item.description)}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td><button class="btn-add-catalogue" onclick="addFromCatalogue(${i})" title="Add to account">+</button></td>
+                </tr>`;
+            }).join("");
+
+            container.innerHTML = `
+                <div class="product-section">
+                    <h2>Account Products</h2>
+                    <div id="product-list-container">${accountProductsHtml}</div>
+
+                    <h2 class="catalogue-heading">Platform Catalogue</h2>
+                    <p class="catalogue-hint">Click + to add a product to this reseller's account.</p>
+                    <table class="product-table catalogue-table">
+                        <thead><tr><th>Name</th><th>Description</th><th>Price</th><th></th></tr></thead>
+                        <tbody id="catalogue-tbody">${catalogueRowsHtml}</tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        async function addFromCatalogue(index) {
+            const catalogue = await fetchCatalogue();
+            const item = catalogue[index];
+            const btn = document.querySelectorAll(".btn-add-catalogue")[index];
+            btn.disabled = true;
+            btn.textContent = "...";
+
+            try {
+                const product = await postJson(
+                    `/api/accounts/${selectedAccountId}/products`,
+                    { name: item.product_name, description: item.description, price: item.price }
+                );
+                ensureProductTbody().insertAdjacentHTML("beforeend", productRow(product));
+                btn.textContent = "\u2713";
+                btn.classList.add("added");
+            } catch (err) {
+                alert("Failed to add product: " + err.message);
+                btn.disabled = false;
+                btn.textContent = "+";
+            }
+        }
+
+        // --- Init ---
+        showWelcome();
+        refreshAccountsList();
+    </script>
+</body>
+</html>
