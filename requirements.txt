@@ -1,3 +1,5 @@
 flask
 stripe
 python-dotenv
+strands-agents[gemini]
+strands-agents-tools

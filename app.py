@@ -32,8 +32,7 @@ def close_db(exception):
 
 def init_db():
     db = sqlite3.connect(DATABASE)
-    db.execute(
-        """
+    db.execute("""
         CREATE TABLE IF NOT EXISTS accounts (
             id TEXT PRIMARY KEY,
             email TEXT,
@@ -42,8 +41,7 @@ def init_db():
             details_submitted BOOLEAN DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
-        """
-    )
+        """)
     db.commit()
     db.close()
 
@@ -109,6 +107,13 @@ def create_account_session():
                         "disable_stripe_user_authentication": True,
                     },
                 },
+                "payments": {
+                    "enabled": True,
+                    "features": {
+                        "refund_management": True,
+                        "dispute_management": True,
+                    },
+                },
             },
         )
     except stripe.error.StripeError as e:
@@ -136,15 +141,23 @@ def list_accounts():
             business_name = get_account_business_name(acct)
             db.execute(
                 "UPDATE accounts SET charges_enabled = ?, details_submitted = ?, email = ?, business_name = ? WHERE id = ?",
-                (acct.charges_enabled, acct.details_submitted, email, business_name, row["id"]),
+                (
+                    acct.charges_enabled,
+                    acct.details_submitted,
+                    email,
+                    business_name,
+                    row["id"],
+                ),
             )
-            accounts.append({
-                "id": row["id"],
-                "email": email,
-                "business_name": business_name,
-                "charges_enabled": acct.charges_enabled,
-                "details_submitted": acct.details_submitted,
-            })
+            accounts.append(
+                {
+                    "id": row["id"],
+                    "email": email,
+                    "business_name": business_name,
+                    "charges_enabled": acct.charges_enabled,
+                    "details_submitted": acct.details_submitted,
+                }
+            )
         except stripe.error.PermissionError:
             accounts.append(dict(row))
     db.commit()
@@ -196,6 +209,7 @@ def create_product(account_id):
         unit_amount=amount_cents,
         currency="usd",
         stripe_account=account_id,
+        metadata={"is_default": "true"},
     )
     return jsonify(
         {
@@ -209,6 +223,32 @@ def create_product(account_id):
             },
         }
     )
+
+
+@app.route("/api/accounts/<account_id>/agent/chat", methods=["POST"])
+def agent_chat(account_id):
+    import time
+    from agent.agent import chat as agent_chat_fn
+
+    data = request.get_json()
+    user_message = data.get("message", "")
+    try:
+        start = time.time()
+        app.logger.info(f"Agent chat request for {account_id}: {user_message[:80]}")
+        result = agent_chat_fn(account_id, user_message)
+        app.logger.info(f"Agent chat response in {time.time() - start:.1f}s")
+        return jsonify(result)
+    except Exception as e:
+        app.logger.error(f"Agent chat error: {e}")
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/agent/reset-session", methods=["POST"])
+def agent_reset_session():
+    from agent.agent import reset_session
+
+    new_id = reset_session()
+    return jsonify({"session_id": new_id})
 
 
 @app.route("/config/<path:filename>")
@@ -235,4 +275,4 @@ def get_catalogue():
 
 if __name__ == "__main__":
     init_db()
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5000, threaded=True)
