@@ -20,7 +20,7 @@ model = GeminiModel(
     client_args={
         "api_key": os.getenv("GEMINI_API_KEY"),
     },
-    model_id="gemini-2.5-flash-lite",
+    model_id=data["gemini_model_id"],
 )
 
 _current_session_id = str(uuid.uuid4())
