@@ -1,0 +1,42 @@
+[
+  {
+    "product_name": "Ultra-Hydrating Hyaluronic Acid Serum",
+    "description": "A lightweight, multi-molecular weight serum designed to lock in moisture and plump fine lines.",
+    "price": 34.00
+  },
+  {
+    "product_name": "Radiance-Boosting Vitamin C Cleanser",
+    "description": "A brightening gel-to-oil cleanser that removes stubborn makeup and environmental pollutants.",
+    "price": 28.50
+  },
+  {
+    "product_name": "Silk Pillowcase & Sleep Mask Set",
+    "description": "100% mulberry silk accessories to prevent hair breakage and reduce sleep creases.",
+    "price": 85.00
+  },
+  {
+    "product_name": "Micro-Fine Liquid Eyeliner (Carbon Black)",
+    "description": "Waterproof, smudge-resistant eyeliner with a precision felt-tip for the perfect wing.",
+    "price": 19.99
+  },
+  {
+    "product_name": "Cult Beauty Discovery Kit: The Glow Edit",
+    "description": "A curated travel-sized selection of 5 best-selling products for a luminous complexion.",
+    "price": 45.00
+  },
+  {
+    "product_name": "Rejuvenating Night Cream with Retinol",
+    "description": "A slow-release retinol treatment that resurfaces skin texture while you sleep.",
+    "price": 62.00
+  },
+  {
+    "product_name": "Exfoliating Scalp Scrub",
+    "description": "A salt-infused pre-shampoo treatment to remove product buildup and soothe dry scalps.",
+    "price": 32.00
+  },
+  {
+    "product_name": "Velvet Matte Lip Stain",
+    "description": "High-pigment, long-wearing lip color with a weightless, non-drying finish.",
+    "price": 24.00
+  }
+]

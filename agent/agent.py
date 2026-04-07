@@ -16,6 +16,8 @@ stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
 with open("config/agent.json", "r") as file:
     data = json.load(file)
 
+from strands.models.gemini import GeminiModel
+
 model = GeminiModel(
     client_args={
         "api_key": os.getenv("GEMINI_API_KEY"),

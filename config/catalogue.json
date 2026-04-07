@@ -1,42 +1,42 @@
 [
   {
-    "product_name": "Economy Hatchback",
-    "description": "Compact 5-door vehicle, ideal for city driving. Unlimited mileage included.",
-    "price": 19.99
+    "product_name": "Sixt Economy (VW Polo or similar)",
+    "description": "Compact car perfect for city trips. Includes unlimited mileage, AC, and Bluetooth connectivity.",
+    "price": 35.99
   },
   {
-    "product_name": "Full Damage Waiver (Premium)",
-    "description": "Zero-excess protection covering tires, glass, and undercarriage.",
-    "price": 49.99
+    "product_name": "Sixt SUV (BMW X1 or similar)",
+    "description": "Spacious SUV with all-wheel drive, ideal for family road trips or mountain getaways.",
+    "price": 89.99
   },
   {
-    "product_name": "Additional Driver Credit",
-    "description": "Pre-paid voucher for adding a secondary driver to any standard booking.",
-    "price": 14.99
+    "product_name": "Sixt Premium (Mercedes C-Class or similar)",
+    "description": "Luxury sedan with leather interior, adaptive cruise control, and premium sound system.",
+    "price": 119.99
   },
   {
-    "product_name": "Infant Safety Seat",
-    "description": "ISOFIX compatible rear-facing child seat for infants 0-12 months.",
-    "price": 12.99
+    "product_name": "Sixt Convertible (BMW 2 Series or similar)",
+    "description": "Open-top driving experience with sport mode and heated seats for coastal routes.",
+    "price": 109.99
   },
   {
-    "product_name": "GPS Navigation Unit",
-    "description": "Garmin-powered dashboard unit with live traffic updates and local maps.",
-    "price": 29.99
+    "product_name": "Sixt Van (Mercedes Vito or similar)",
+    "description": "9-seater passenger van with generous cargo space, perfect for group travel.",
+    "price": 74.99
   },
   {
-    "product_name": "Cross-Border Permit",
-    "description": "Documentation required for driving across EU borders within the rental period.",
-    "price": 7.99
-  },
-  {
-    "product_name": "Personal Accident Insurance",
-    "description": "Supplemental coverage for driver and passengers in case of injury.",
+    "product_name": "Loss Damage Waiver (LDW)",
+    "description": "Reduces financial liability in case of vehicle damage or theft to zero excess.",
     "price": 24.99
   },
   {
-    "product_name": "Roof Rack Attachment",
-    "description": "Adjustable roof bars for sports equipment or extra luggage storage.",
-    "price": 22.99
+    "product_name": "Additional Driver Package",
+    "description": "Add up to 2 extra drivers to your rental agreement with full insurance coverage.",
+    "price": 13.99
+  },
+  {
+    "product_name": "Prepaid Fuel Option",
+    "description": "Start with a full tank and return empty — no need to refuel before drop-off.",
+    "price": 59.99
   }
 ]
