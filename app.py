@@ -122,11 +122,12 @@ def create_account_session():
 
 
 def get_account_email(acct):
-    return acct.get("email", "") or ""
+    return getattr(acct, "email", None) or ""
 
 
 def get_account_business_name(acct):
-    return (acct.get("business_profile") or {}).get("name", "") or ""
+    profile = getattr(acct, "business_profile", None)
+    return getattr(profile, "name", None) or ""
 
 
 @app.route("/api/accounts", methods=["GET"])
