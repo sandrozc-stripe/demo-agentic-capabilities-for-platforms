@@ -71,7 +71,7 @@ def create_checkout_session(account_id: str, line_items: list) -> str:
     session = stripe.checkout.Session.create(
         line_items=line_items,
         mode="payment",
-        ui_mode="embedded",
+        ui_mode="embedded_page",
         redirect_on_completion="never",
         customer_email="sandrozc+test@stripe.com",
         stripe_account=account_id,
